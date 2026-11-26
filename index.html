@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>人才供应链体系图谱</title>
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --surface: #ffffff;
+    --text: #16233a;
+    --muted: #5c6a7f;
+    --line: #e3e8ef;
+    --accent: #1b5ce0;
+    --accent-soft: #eaf0fd;
+    --teal: #0e9f8a;
+    --teal-soft: #e6f5f2;
+    --warm: #d97706;
+    --warm-soft: #fdf1e0;
+    --danger: #c0392b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page { max-width: 1080px; margin: 0 auto; padding: 48px 32px 64px; }
+
+  /* header */
+  .header { margin-bottom: 40px; }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 600; letter-spacing: 1px;
+    color: var(--accent); text-transform: uppercase;
+  }
+  .kicker::before {
+    content: ""; width: 22px; height: 2px; background: var(--accent);
+  }
+  h1 {
+    font-size: 40px; font-weight: 700; line-height: 1.25;
+    letter-spacing: 0.5px; margin: 14px 0 12px;
+  }
+  .subtitle {
+    font-size: 17px; color: var(--muted); max-width: 46em;
+  }
+  .subtitle b { color: var(--text); font-weight: 600; }
+
+  .section-title {
+    display: flex; align-items: baseline; gap: 12px;
+    font-size: 20px; font-weight: 700; margin: 48px 0 20px;
+  }
+  .section-title .num {
+    font-size: 14px; font-weight: 700; color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ===== 主流程图 ===== */
+  .flow {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 36px 32px 28px;
+    box-shadow: 0 1px 2px rgba(22,35,58,0.04);
+  }
+  .flow-row {
+    display: flex; align-items: stretch; gap: 8px;
+  }
+  .node {
+    flex: 1 1 0; min-width: 0;
+    background: #fbfcfe;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 14px;
+    position: relative;
+  }
+  .node .tag {
+    display: inline-block; font-size: 12px; font-weight: 700;
+    padding: 2px 8px; border-radius: 999px; margin-bottom: 8px;
+    letter-spacing: 0.5px;
+  }
+  .node .title { font-size: 16px; font-weight: 700; margin-bottom: 5px; }
+  .node .desc { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+
+  .node.src .tag { background: var(--accent-soft); color: var(--accent); }
+  .node.src { border-color: #cdd9f5; }
+  .node.core .tag { background: var(--accent); color: #fff; }
+  .node.core { border-color: var(--accent); border-width: 2px; background: #f4f8ff; }
+  .node.double { background: var(--surface); }
+  .node.double .sub { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+  .node.qc .tag { background: var(--warm-soft); color: var(--warm); }
+  .node.dev .tag { background: var(--teal-soft); color: var(--teal); }
+
+  .arrow {
+    align-self: center; flex: 0 0 auto;
+    font-size: 20px; color: #a9b6c8; font-weight: 700;
+    padding: 0 2px;
+  }
+
+  .loop {
+    display: flex; align-items: center; justify-content: center;
+    gap: 10px; margin-top: 22px; padding-top: 20px;
+    border-top: 1px dashed var(--line);
+  }
+  .loop .pipe {
+    height: 2px; background: repeating-linear-gradient(90deg, var(--warm) 0 8px, transparent 8px 16px);
+    flex: 1; max-width: 120px;
+  }
+  .loop .lbl {
+    font-size: 13.5px; font-weight: 600; color: var(--warm);
+    background: var(--warm-soft); padding: 6px 14px; border-radius: 999px;
+  }
+
+  /* ===== 双周期 ===== */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .cycle {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 14px; padding: 22px 24px;
+  }
+  .cycle .cyc-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .cycle .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .cycle.deliver .dot { background: var(--accent); }
+  .cycle.reserve .dot { background: var(--teal); }
+  .cycle .cyc-title { font-size: 17px; font-weight: 700; }
+  .cycle .cyc-sub { font-size: 12.5px; color: var(--muted); }
+  .cycle ul { list-style: none; }
+  .cycle li {
+    font-size: 14px; padding: 7px 0 7px 22px; position: relative;
+    color: #2a3747; border-bottom: 1px solid #f0f3f7;
+  }
+  .cycle li:last-child { border-bottom: none; }
+  .cycle li::before {
+    content: ""; position: absolute; left: 4px; top: 14px;
+    width: 7px; height: 7px; border-radius: 50%;
+  }
+  .cycle.deliver li::before { background: var(--accent); }
+  .cycle.reserve li::before { background: var(--teal); }
+  .cycle .focus {
+    margin-top: 12px; font-size: 13px; font-weight: 600; color: var(--text);
+    background: #f2f5f9; padding: 8px 12px; border-radius: 8px;
+  }
+
+  .team-note {
+    display: flex; align-items: center; gap: 10px;
+    margin-top: 16px; padding: 14px 18px;
+    background: var(--accent-soft); border-radius: 12px;
+    font-size: 14px; color: #274b8f;
+  }
+  .team-note b { font-weight: 700; }
+
+  /* ===== 四阶段 ===== */
+  .phases { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .phase {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 14px; padding: 18px 18px 16px; position: relative;
+    overflow: hidden;
+  }
+  .phase::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--accent); opacity: 0.85;
+  }
+  .phase .p-num { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+  .phase .p-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+  .phase .p-time { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .phase .p-desc { font-size: 13px; color: #2a3747; line-height: 1.55; }
+
+  /* ===== 资源 ===== */
+  .res-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .res {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 14px; padding: 18px 20px;
+  }
+  .res .r-icon { font-size: 22px; margin-bottom: 8px; }
+  .res .r-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .res .r-desc { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+
+  .foot {
+    margin-top: 40px; font-size: 13px; color: var(--muted);
+    text-align: center;
+  }
+
+  @media (max-width: 768px) {
+    .page { padding: 28px 18px 48px; }
+    h1 { font-size: 30px; }
+    .flow-row { flex-direction: column; }
+    .arrow { transform: rotate(90deg); align-self: center; }
+    .grid-2, .phases, .res-grid { grid-template-columns: 1fr; }
+    .loop { flex-direction: column; gap: 8px; }
+    .loop .pipe { max-width: 100%; width: 2px; height: 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <span class="kicker">Talent Supply Chain</span>
+    <h1>人才供应链体系图谱</h1>
+    <p class="subtitle">不是「多招几个 HR」，而是建一条<b>能预测、能储备、能交付、能汰换、能反哺</b>的人才流水线——用供应链思维经营企业核心人才。</p>
+  </div>
+
+  <!-- 主流程 -->
+  <div class="flow">
+    <div class="flow-row">
+      <div class="node src">
+        <span class="tag">需求侧</span>
+        <div class="title">战略 / 业务需求</div>
+        <div class="desc">战略解码，业务用人计划</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="node core">
+        <span class="tag">源头 · 关键</span>
+        <div class="title">人才需求预测</div>
+        <div class="desc">提前储备，避免被动填坑</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="node double">
+        <div class="sub">
+          <span class="tag" style="background:var(--accent);color:#fff;">交付</span>
+          <div class="title" style="font-size:14px;">招聘交付</div>
+          <div class="desc">密集期全量拉动</div>
+        </div>
+        <div class="sub">
+          <span class="tag" style="background:var(--teal);color:#fff;">储备</span>
+          <div class="title" style="font-size:14px;">人才池储备</div>
+          <div class="desc">持续蓄水，分层运营</div>
+        </div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="node">
+        <span class="tag" style="background:#eef1f6;color:#5c6a7f;">配置</span>
+        <div class="title">岗位配置</div>
+        <div class="desc">人才池取用，快速到位</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="node qc">
+        <span class="tag">质量管控</span>
+        <div class="title">试用评估 + 汰换</div>
+        <div class="desc">动态调优人力质量</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="node dev">
+        <span class="tag">蓄能 · 反哺</span>
+        <div class="title">培养发展 + 雇主品牌</div>
+        <div class="desc">训练营 / 进阶 / 干部 / 品牌</div>
+      </div>
+    </div>
+
+    <div class="loop">
+      <div class="pipe"></div>
+      <span class="lbl">反哺招聘漏斗 · 正循环飞轮</span>
+      <div class="pipe"></div>
+      <span style="font-size:20px;color:var(--warm);font-weight:700;">↺</span>
+    </div>
+  </div>
+
+  <!-- 双周期运转 -->
+  <div class="section-title"><span class="num">01</span>人力配置：一个弹性团队，双周期运转</div>
+  <div class="grid-2">
+    <div class="cycle deliver">
+      <div class="cyc-head"><span class="dot"></span><div><div class="cyc-title">交付周期</div><div class="cyc-sub">岗位密集期 · 全量拉动</div></div></div>
+      <ul>
+        <li>招聘全流程交付（需求→筛选→面试→offer→入职）</li>
+        <li>渠道管理与运营</li>
+        <li>人才池运营与取用</li>
+        <li>质量把控与试用期跟进</li>
+      </ul>
+      <div class="focus">聚焦：招人 · 招好人</div>
+    </div>
+    <div class="cycle reserve">
+      <div class="cyc-head"><span class="dot"></span><div><div class="cyc-title">蓄能周期</div><div class="cyc-sub">岗位空档期 · 转向发展与品牌</div></div></div>
+      <ul>
+        <li>新人训练营（标准化、可复制）</li>
+        <li>进阶性人才培养（高潜加速）</li>
+        <li>干部管理体系搭建</li>
+        <li>雇主品牌建设与运营</li>
+      </ul>
+      <div class="focus">聚焦：育人 · 蓄水</div>
+    </div>
+  </div>
+  <div class="team-note">
+    <span style="font-size:18px;">👥</span>
+    <div><b>核心配置：招聘主管（整体牵头/接口）+ 招聘助理/专员</b>，共同辅助 HRVP 统筹；HRBP 作为招聘与人才培养的共享资源，业务量增长后再增配招聘人手</div>
+  </div>
+
+  <!-- 四阶段 -->
+  <div class="section-title"><span class="num">02</span>建设方案：四阶段递进（12–18 个月）</div>
+  <div class="phases">
+    <div class="phase">
+      <div class="p-num">Phase 1 · 0–3 月</div>
+      <div class="p-title">打地基</div>
+      <div class="p-time">招聘交付 + 人才池</div>
+      <div class="p-desc">招聘交付 SOP、人才画像/胜任力标准、分层人才池、上线 ATS 系统</div>
+    </div>
+    <div class="phase">
+      <div class="p-num">Phase 2 · 3–6 月</div>
+      <div class="p-title">建机制</div>
+      <div class="p-time">动态调优 + 汰换闭环</div>
+      <div class="p-desc">试用期评估、绩效联动、不合适人员及时汰换</div>
+    </div>
+    <div class="phase">
+      <div class="p-num">Phase 3 · 6–12 月</div>
+      <div class="p-title">强发展</div>
+      <div class="p-time">培养发展 + 干部管理</div>
+      <div class="p-desc">新人训练营、进阶培养、干部管理体系</div>
+    </div>
+    <div class="phase">
+      <div class="p-num">Phase 4 · 持续</div>
+      <div class="p-title">塑品牌</div>
+      <div class="p-time">雇主品牌运营</div>
+      <div class="p-desc">雇主价值主张（EVP）、内容与渠道矩阵运营</div>
+    </div>
+  </div>
+
+  <!-- 资源投入 -->
+  <div class="section-title"><span class="num">03</span>资源投入：四类</div>
+  <div class="res-grid">
+    <div class="res">
+      <div class="r-icon">👥</div>
+      <div class="r-title">人力</div>
+      <div class="r-desc">2 专职 + 1 牵头，业务面试官池（内部兼职）</div>
+    </div>
+    <div class="res">
+      <div class="r-icon">💰</div>
+      <div class="r-title">预算</div>
+      <div class="r-desc">渠道费、猎头费、测评费、培养项目费、雇主品牌费</div>
+    </div>
+    <div class="res">
+      <div class="r-icon">🛠️</div>
+      <div class="r-title">工具系统</div>
+      <div class="r-desc">飞书轻量招聘管理（暂代 ATS）、测评工具、数据看板</div>
+    </div>
+    <div class="res">
+      <div class="r-icon">📊</div>
+      <div class="r-title">数据 / 标准</div>
+      <div class="r-desc">人才画像、岗位胜任力模型、需求预测模型</div>
+    </div>
+  </div>
+
+  <div class="foot">人才供应链体系 · 人才不是成本，是可经营的战略资产</div>
+</div>
+</body>
+</html>
